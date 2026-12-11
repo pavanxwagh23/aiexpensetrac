@@ -1,0 +1,420 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - AI Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-dark mb-1">AI Financial Insights &amp; Habits</h3>
+        <p class="text-secondary small mb-0">Hybrid intelligence combining native Scikit-Learn behavioral statistics with generative Gemini financial coaching</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        {% if is_llm_configured %}
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                <i class="bi bi-robot me-1"></i> Gemini Active
+            </span>
+        {% else %}
+            <a href="{{ url_for('auth.profile') }}" class="badge bg-light text-dark border text-decoration-none px-3 py-2" title="Configure Gemini API Key">
+                <i class="bi bi-cpu-fill text-primary me-1"></i> Native ML Engine &bull; <span class="text-primary fw-semibold">+ Add Gemini Key</span>
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ================= Gemini Financial Coach & Advisory Card ================= -->
+<div class="content-card mb-4" style="background: linear-gradient(135deg, #0f172a, #1e1b4b); color: #ffffff;">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="d-flex align-items-center">
+            <div class="rounded-3 p-2 me-3" style="background: rgba(99, 102, 241, 0.25); color: #818cf8; font-size: 1.5rem;">
+                <i class="bi bi-stars"></i>
+            </div>
+            <div>
+                <h5 class="fw-bold mb-1 text-white">SmartExpense AI Financial Coach</h5>
+                <span class="badge bg-primary bg-opacity-50 text-light fw-normal">Powered by {{ llm_advice.source }}</span>
+            </div>
+        </div>
+        {% if not is_llm_configured %}
+            <a href="{{ url_for('auth.profile') }}" class="btn btn-sm btn-outline-light px-3">
+                <i class="bi bi-key-fill me-1"></i> Enable Gemini
+            </a>
+        {% endif %}
+    </div>
+
+    {% if llm_advice.is_llm and llm_advice.advice %}
+        <div class="p-3 rounded-3 bg-white bg-opacity-10 text-light" style="font-size: 0.94rem; line-height: 1.6; border: 1px solid rgba(255, 255, 255, 0.1);">
+            <div class="ai-markdown-content" style="white-space: pre-line;">{{ llm_advice.advice }}</div>
+        </div>
+    {% else %}
+        <div class="p-3 rounded-3 bg-white bg-opacity-10 text-light small d-flex justify-content-between align-items-center">
+            <div>
+                <i class="bi bi-info-circle me-1 text-info"></i>
+                <strong>Generative Coaching Mode:</strong> {{ llm_advice.notice or 'Set GEMINI_API_KEY in the .env file to unlock Gemini financial planning.' }}
+            </div>
+            {% if not is_llm_configured %}
+                <a href="{{ url_for('auth.profile') }}" class="btn btn-sm btn-light py-1 px-3 fw-bold ms-3 text-nowrap">Connect Key</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<!-- Habit Metrics Overview -->
+<div class="row g-3 mb-4">
+    <!-- Highest Category -->
+    <div class="col-xl-3 col-md-6">
+        <div class="metric-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <div class="metric-title">Highest Spending Category</div>
+                    <div class="metric-value text-danger" style="font-size: 1.4rem;">
+                        {% if habits.highest_category %}
+                            {{ habits.highest_category.name }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="metric-icon-box" style="background: rgba(239, 68, 68, 0.12); color: #ef4444;">
+                    <i class="bi bi-arrow-up-circle"></i>
+                </div>
+            </div>
+            <div class="small text-secondary">
+                {% if habits.highest_category %}
+                    Total: ₹{{ "{:,.2f}".format(habits.highest_category.amount) }} this month
+                {% else %}
+                    No expenses recorded
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Lowest Category -->
+    <div class="col-xl-3 col-md-6">
+        <div class="metric-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <div class="metric-title">Lowest Spending Category</div>
+                    <div class="metric-value text-success" style="font-size: 1.4rem;">
+                        {% if habits.lowest_category %}
+                            {{ habits.lowest_category.name }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="metric-icon-box" style="background: rgba(16, 185, 129, 0.12); color: #10b981;">
+                    <i class="bi bi-arrow-down-circle"></i>
+                </div>
+            </div>
+            <div class="small text-secondary">
+                {% if habits.lowest_category %}
+                    Total: ₹{{ "{:,.2f}".format(habits.lowest_category.amount) }} this month
+                {% else %}
+                    No expenses recorded
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Average -->
+    <div class="col-xl-3 col-md-6">
+        <div class="metric-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <div class="metric-title">Average Daily Expense</div>
+                    <div class="metric-value text-dark" style="font-size: 1.4rem;">
+                        ₹{{ "{:,.2f}".format(habits.avg_daily) }}
+                    </div>
+                </div>
+                <div class="metric-icon-box" style="background: rgba(99, 102, 241, 0.12); color: #6366f1;">
+                    <i class="bi bi-calendar-event"></i>
+                </div>
+            </div>
+            <div class="small text-secondary">
+                Monthly Avg: ₹{{ "{:,.2f}".format(habits.avg_monthly) }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Savings Rate -->
+    <div class="col-xl-3 col-md-6">
+        <div class="metric-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <div class="metric-title">Monthly Savings Rate</div>
+                    <div class="metric-value {% if habits.savings_pct >= 20 %}text-success{% elif habits.savings_pct > 0 %}text-warning{% else %}text-danger{% endif %}" style="font-size: 1.4rem;">
+                        {{ habits.savings_pct }}%
+                    </div>
+                </div>
+                <div class="metric-icon-box" style="background: rgba(6, 182, 212, 0.12); color: #06b6d4;">
+                    <i class="bi bi-pie-chart"></i>
+                </div>
+            </div>
+            <div class="small text-secondary">
+                {% if habits.mom_change_pct is not none %}
+                    {% if habits.mom_change_pct > 0 %}
+                        <span class="text-danger"><i class="bi bi-arrow-up"></i> +{{ habits.mom_change_pct }}%</span> vs last mo
+                    {% else %}
+                        <span class="text-success"><i class="bi bi-arrow-down"></i> {{ habits.mom_change_pct }}%</span> vs last mo
+                    {% endif %}
+                {% else %}
+                    Baseline month
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= Interactive AI Assistant Q&A Chat Section ================= -->
+<div class="content-card mb-4">
+    <div class="content-card-header">
+        <div class="d-flex align-items-center">
+            <div class="rounded-3 bg-primary-subtle text-primary p-2 me-2">
+                <i class="bi bi-chat-dots-fill fs-5"></i>
+            </div>
+            <div>
+                <h5 class="content-card-title mb-0">Ask Your AI Financial Assistant</h5>
+                <span class="text-secondary small">Ask questions about your transactions, budgets, or how to reach savings goals</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-container mb-3 p-3 bg-light rounded-3 border" style="min-height: 120px; max-height: 320px; overflow-y: auto;" id="chatMessages">
+        <div class="p-2 mb-2 rounded bg-white border text-secondary small d-flex align-items-start">
+            <div class="me-2 text-primary fs-5"><i class="bi bi-robot"></i></div>
+            <div>
+                <strong class="text-dark">AI Financial Coach:</strong> Hello {{ current_user.name }}! You can ask me anything about your finances, e.g.:
+                <div class="mt-1 d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 small suggestion-btn" onclick="askQuickPrompt(this.innerText)">How can I save ₹5,000 next month?</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 small suggestion-btn" onclick="askQuickPrompt(this.innerText)">What is my biggest expense category?</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 small suggestion-btn" onclick="askQuickPrompt(this.innerText)">Am I following the 50/30/20 rule?</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form id="chatForm" class="d-flex gap-2">
+        <input type="text" id="chatInput" class="form-control" placeholder="Ask a financial question (e.g. Can I afford a weekend trip?)..." required>
+        <button type="submit" class="btn btn-primary-fintech px-4 d-flex align-items-center gap-1" id="chatSubmitBtn">
+            <span>Send</span> <i class="bi bi-send-fill small"></i>
+        </button>
+    </form>
+    <div id="chatNotice" class="small text-muted mt-2 d-none"></div>
+</div>
+
+<!-- Anomaly Detection Section -->
+<div class="content-card mb-4">
+    <div class="content-card-header">
+        <div class="d-flex align-items-center">
+            <div class="rounded-3 bg-danger-subtle text-danger p-2 me-2">
+                <i class="bi bi-shield-exclamation fs-5"></i>
+            </div>
+            <div>
+                <h5 class="content-card-title mb-0">Unusual Spending Detection (Isolation Forest)</h5>
+                <span class="text-secondary small">Statistical outliers relative to historical category medians</span>
+            </div>
+        </div>
+    </div>
+
+    {% if anomalies %}
+        <div class="alert alert-warning py-2 mb-3 small d-flex align-items-center">
+            <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+            <span>These transactions were flagged by the anomaly detection algorithm for having unusually high values relative to your spending history. They are highlighted for your awareness and review.</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr class="small text-secondary">
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Category Average</th>
+                        <th>Deviation</th>
+                        <th>Risk Score</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in anomalies %}
+                        <tr>
+                            <td class="small text-secondary">{{ a.transaction_date.strftime('%d %b %Y') }}</td>
+                            <td class="fw-semibold text-dark">{{ a.description }}</td>
+                            <td><span class="badge badge-category">{{ a.category }}</span></td>
+                            <td class="fw-bold text-danger">₹{{ "{:,.2f}".format(a.amount) }}</td>
+                            <td class="small text-secondary">₹{{ "{:,.2f}".format(a.category_average) }}</td>
+                            <td>
+                                <span class="badge bg-danger-subtle text-danger">{{ a.multiplier }}x usual</span>
+                            </td>
+                            <td>
+                                <span class="badge {% if a.severity_score >= 75 %}bg-danger text-white{% else %}bg-warning text-dark{% endif %}">
+                                    {{ a.severity_score }}/100
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border"><i class="bi bi-eye me-1"></i> Review</span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="text-center py-4">
+            <i class="bi bi-shield-check fs-1 text-success mb-2"></i>
+            <h6 class="fw-bold text-dark">No Unusual Transactions Detected</h6>
+            <p class="text-secondary small mb-0">All recent expenses fall within your normal statistical spending distribution.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- AI Saving Recommendations & Repeated Expenses -->
+<div class="row g-4">
+    <!-- Recommendations -->
+    <div class="col-lg-8">
+        <div class="content-card h-100">
+            <div class="content-card-header">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-3 bg-primary-subtle text-primary p-2 me-2">
+                        <i class="bi bi-lightbulb-fill fs-5"></i>
+                    </div>
+                    <div>
+                        <h5 class="content-card-title mb-0">Personalized AI Saving Recommendations</h5>
+                        <span class="text-secondary small">Data-driven financial insights derived from your transaction history</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                {% for rec in recommendations %}
+                    <div class="col-12">
+                        <div class="p-3 rounded-3 border bg-light d-flex align-items-start">
+                            <div class="me-3 mt-1 text-primary fs-4">
+                                <i class="bi {{ rec.icon }}"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <h6 class="fw-bold text-dark mb-0">{{ rec.title }}</h6>
+                                    <span class="badge {% if rec.impact == 'High' %}bg-danger-subtle text-danger{% elif rec.impact == 'Positive' %}bg-success-subtle text-success{% else %}bg-primary-subtle text-primary{% endif %}">
+                                        {{ rec.impact }} Impact
+                                    </span>
+                                </div>
+                                <p class="text-secondary small mb-0">{{ rec.message }}</p>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Frequently Repeated Expenses -->
+    <div class="col-lg-4">
+        <div class="content-card h-100">
+            <div class="content-card-header">
+                <div>
+                    <h5 class="content-card-title">Repeated Expenses</h5>
+                    <span class="text-secondary small">Recurring purchase habits</span>
+                </div>
+            </div>
+
+            {% if habits.repeated_expenses %}
+                <ul class="list-group list-group-flush">
+                    {% for item in habits.repeated_expenses %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-bottom">
+                            <div>
+                                <div class="fw-semibold text-dark small">{{ item.description }}</div>
+                                <span class="text-muted" style="font-size: 0.75rem;">Frequent occurrence</span>
+                            </div>
+                            <span class="badge bg-secondary-subtle text-secondary rounded-pill">
+                                {{ item.count }} times
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted small text-center py-4">No frequent repeat expenses identified yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function askQuickPrompt(text) {
+    document.getElementById("chatInput").value = text;
+    document.getElementById("chatForm").dispatchEvent(new Event("submit"));
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const chatMessages = document.getElementById("chatMessages");
+    const chatSubmitBtn = document.getElementById("chatSubmitBtn");
+    const chatNotice = document.getElementById("chatNotice");
+
+    if (!chatForm) return;
+
+    chatForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const query = chatInput.value.trim();
+        if (!query) return;
+
+        // Append user message bubble
+        const userDiv = document.createElement("div");
+        userDiv.className = "p-2 mb-2 rounded bg-primary text-white small ms-auto text-end";
+        userDiv.style.maxWidth = "80%";
+        userDiv.innerHTML = `<strong>You:</strong> ${escapeHtml(query)}`;
+        chatMessages.appendChild(userDiv);
+
+        chatInput.value = "";
+        chatSubmitBtn.disabled = true;
+        chatSubmitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" role="status"></span> Thinking...`;
+
+        // Send AJAX request
+        fetch("/analytics/api/ai-chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": "{{ csrf_token() }}"
+            },
+            body: JSON.stringify({ question: query })
+        })
+        .then(res => res.json())
+        .then(data => {
+            chatSubmitBtn.disabled = false;
+            chatSubmitBtn.innerHTML = `<span>Send</span> <i class="bi bi-send-fill small"></i>`;
+
+            const botDiv = document.createElement("div");
+            botDiv.className = "p-2 mb-2 rounded bg-white border text-dark small";
+            botDiv.style.maxWidth = "88%";
+
+            if (data.success) {
+                botDiv.innerHTML = `<div class="d-flex align-items-start"><div class="me-2 text-primary fs-5"><i class="bi bi-robot"></i></div><div><div class="fw-bold mb-1">AI Assistant <span class="badge bg-secondary-subtle text-secondary" style="font-size: 0.65rem;">${data.model}</span>:</div><div style="white-space: pre-line;">${data.reply}</div></div></div>`;
+            } else {
+                botDiv.className = "p-2 mb-2 rounded bg-warning-subtle text-dark border small";
+                botDiv.innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning me-1"></i> ${data.error} <br><span class="fw-bold">Set GEMINI_API_KEY in the .env file</span>`;
+            }
+
+            chatMessages.appendChild(botDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        })
+        .catch(err => {
+            chatSubmitBtn.disabled = false;
+            chatSubmitBtn.innerHTML = `<span>Send</span> <i class="bi bi-send-fill small"></i>`;
+            const errDiv = document.createElement("div");
+            errDiv.className = "p-2 mb-2 rounded bg-danger-subtle text-danger small";
+            errDiv.innerHTML = `Failed to contact AI service. Error: ${err}`;
+            chatMessages.appendChild(errDiv);
+        });
+    });
+
+    function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+    }
+});
+</script>
+{% endblock %}

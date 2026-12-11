@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Budget Management - AI Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-dark mb-1">Smart Budget Management</h3>
+        <p class="text-secondary small mb-0">Set monthly spending limits, track utilization, and avoid overspending</p>
+    </div>
+    <!-- Month/Year Filter -->
+    <form method="GET" action="{{ url_for('budgets.manage_budgets') }}" class="d-flex gap-2">
+        <select name="month" class="form-select form-select-sm" onchange="this.form.submit()">
+            {% for m in range(1, 13) %}
+                <option value="{{ m }}" {% if selected_month == m %}selected{% endif %}>
+                    {{ (form.month.choices[m-1][1]) }}
+                </option>
+            {% endfor %}
+        </select>
+        <select name="year" class="form-select form-select-sm" onchange="this.form.submit()">
+            {% for y in range(2023, 2030) %}
+                <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Set Budget Form Card -->
+    <div class="col-lg-4">
+        <div class="content-card h-100">
+            <div class="content-card-header">
+                <h5 class="content-card-title">Set Monthly Budget</h5>
+            </div>
+            <form method="POST" action="{{ url_for('budgets.manage_budgets', month=selected_month, year=selected_year) }}" novalidate>
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    <label class="form-label" for="category">{{ form.category.label.text }}</label>
+                    {{ form.category(class="form-select" + (" is-invalid" if form.category.errors else ""), id="category") }}
+                    {% for error in form.category.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="budget_amount">{{ form.budget_amount.label.text }}</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light fw-bold">₹</span>
+                        {{ form.budget_amount(class="form-control" + (" is-invalid" if form.budget_amount.errors else ""), placeholder="e.g. 5000", id="budget_amount") }}
+                    </div>
+                    {% for error in form.budget_amount.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="row g-2 mb-4">
+                    <div class="col-6">
+                        <label class="form-label small" for="month">{{ form.month.label.text }}</label>
+                        {{ form.month(class="form-select form-select-sm" + (" is-invalid" if form.month.errors else ""), id="month") }}
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small" for="year">{{ form.year.label.text }}</label>
+                        {{ form.year(class="form-control form-control-sm" + (" is-invalid" if form.year.errors else ""), id="year") }}
+                    </div>
+                </div>
+
+                <div class="d-grid">
+                    {{ form.submit(class="btn btn-primary-fintech") }}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Active Budgets & Progress Bars -->
+    <div class="col-lg-8">
+        <div class="content-card h-100">
+            <div class="content-card-header">
+                <div>
+                    <h5 class="content-card-title">Active Budgets for {{ month_name }} {{ selected_year }}</h5>
+                    <span class="text-secondary small">Real-time spend tracking against limits</span>
+                </div>
+            </div>
+
+            {% if budget_cards %}
+                <div class="row g-3">
+                    {% for b in budget_cards %}
+                        <div class="col-12">
+                            <div class="p-3 rounded-3 border bg-light">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="d-flex align-items-center">
+                                        <span class="fw-bold text-dark fs-6 me-2">{{ b.category }}</span>
+                                        <span class="badge bg-{{ b.status }}-subtle text-{{ b.status }} border border-{{ b.status }}-subtle">
+                                            {{ b.status_text }} ({{ b.utilization }}%)
+                                        </span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="small text-secondary">
+                                            Spent: <strong class="text-dark">₹{{ "{:,.2f}".format(b.spent) }}</strong> / ₹{{ "{:,.2f}".format(b.budget_amount) }}
+                                        </span>
+                                        <form method="POST" action="{{ url_for('budgets.delete_budget', id=b.id) }}" onsubmit="return confirm('Delete budget limit for {{ b.category }}?');" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                            <button type="submit" class="btn btn-link text-danger p-0 ms-2" title="Remove Budget">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+
+                                <!-- Progress bar -->
+                                <div class="progress mb-2" style="height: 10px; border-radius: 6px;">
+                                    <div class="progress-bar bg-{{ b.status }}" role="progressbar"
+                                         style="width: {{ [b.utilization, 100]|min }}%;"
+                                         aria-valuenow="{{ b.utilization }}" aria-valuemin="0" aria-valuemax="100">
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-between small text-secondary">
+                                    {% if b.utilization > 100 %}
+                                        <span class="text-danger fw-semibold">
+                                            <i class="bi bi-exclamation-triangle-fill me-1"></i> Over budget by ₹{{ "{:,.2f}".format(b.overspent) }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-success fw-medium">
+                                            <i class="bi bi-shield-check me-1"></i> ₹{{ "{:,.2f}".format(b.remaining) }} remaining
+                                        </span>
+                                    {% endif %}
+                                    <span>Target Limit: ₹{{ "{:,.2f}".format(b.budget_amount) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-wallet fs-1 text-muted opacity-50 mb-2"></i>
+                    <h5 class="fw-bold text-dark">No budgets set for {{ month_name }} {{ selected_year }}</h5>
+                    <p class="text-secondary small">Set your first overall or category budget to monitor spending limits and avoid financial surprises.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

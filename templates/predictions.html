@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}AI Expense Prediction - AI Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-dark mb-1">AI Future Expense Prediction</h3>
+        <p class="text-secondary small mb-0">Machine learning regression forecasting your upcoming monthly spending</p>
+    </div>
+    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
+        <i class="bi bi-graph-up-arrow me-1"></i> Random Forest Regressor
+    </span>
+</div>
+
+{% if prediction.has_sufficient_data %}
+    <!-- Prediction Overview Card -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-4">
+            <div class="content-card h-100 bg-primary text-white" style="background: linear-gradient(135deg, #0f172a, #1e1b4b) !important;">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <span class="badge bg-white text-dark mb-2 px-3 py-1 fw-bold">Next Month Forecast</span>
+                        <h6 class="text-light opacity-75 mb-1">{{ prediction.next_month_label }} Projected Expense</h6>
+                        <h2 class="fw-bold text-white mb-1 display-6">₹{{ "{:,.2f}".format(prediction.predicted_total) }}</h2>
+                        {% if prediction.predicted_range %}
+                            <div class="small text-light opacity-90 fw-semibold">
+                                <i class="bi bi-shield-shaded text-info me-1"></i> Range: ₹{{ "{:,.0f}".format(prediction.predicted_range.lower) }} &ndash; ₹{{ "{:,.0f}".format(prediction.predicted_range.upper) }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="p-3 rounded-circle bg-white bg-opacity-10 text-white fs-3">
+                        <i class="bi bi-magic"></i>
+                    </div>
+                </div>
+                <hr class="border-light opacity-25 my-3">
+                <div class="small text-light opacity-75 mb-2">
+                    <i class="bi bi-check-circle-fill text-success me-1"></i> Based on {{ prediction.history_count }} months of verified spending trends.
+                </div>
+                <div class="small text-light opacity-50">
+                    Model: Non-linear regression pipeline with category weighting.
+                </div>
+            </div>
+        </div>
+
+        <!-- Historical vs Forecast Chart -->
+        <div class="col-lg-8">
+            <div class="content-card h-100">
+                <div class="content-card-header">
+                    <div>
+                        <h5 class="content-card-title mb-0">Historical Expenses vs. Predicted Target</h5>
+                        <span class="text-secondary small">Trend line comparing past spending to AI forecast</span>
+                    </div>
+                </div>
+                <div style="height: 250px; position: relative;">
+                    <canvas id="predictionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category-Wise Prediction Breakdown -->
+    <div class="content-card">
+        <div class="content-card-header">
+            <div>
+                <h5 class="content-card-title mb-0">Category-Wise Spending Forecast</h5>
+                <span class="text-secondary small">Projected expense allocations for {{ prediction.next_month_label }}</span>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr class="small text-secondary">
+                        <th>Category</th>
+                        <th>Projected Allocation (%)</th>
+                        <th class="text-end">Predicted Amount</th>
+                        <th style="width: 280px;">Proportional Share</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat in prediction.category_predictions %}
+                        <tr>
+                            <td>
+                                <span class="badge badge-category fs-6 fw-semibold">{{ cat.category }}</span>
+                            </td>
+                            <td class="fw-bold text-dark">{{ cat.percentage }}%</td>
+                            <td class="text-end fw-bold text-primary">₹{{ "{:,.2f}".format(cat.predicted_amount) }}</td>
+                            <td>
+                                <div class="progress" style="height: 8px; border-radius: 4px;">
+                                    <div class="progress-bar" role="progressbar"
+                                         style="width: {{ cat.percentage }}%; background-color: var(--accent-purple);"
+                                         aria-valuenow="{{ cat.percentage }}" aria-valuemin="0" aria-valuemax="100">
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+{% else %}
+    <!-- Insufficient Data Warning Card -->
+    <div class="content-card text-center py-5">
+        <div class="d-inline-flex p-3 rounded-circle bg-warning-subtle text-warning mb-3" style="font-size: 2.5rem;">
+            <i class="bi bi-hourglass-split"></i>
+        </div>
+        <h4 class="fw-bold text-dark mb-2">More Historical Data Required</h4>
+        <p class="text-secondary mx-auto mb-4" style="max-width: 580px;">
+            {{ prediction.message }}
+        </p>
+
+        <div class="card p-3 mx-auto mb-4 bg-light text-start border" style="max-width: 480px;">
+            <div class="d-flex justify-content-between mb-2 small text-secondary">
+                <span>Recorded History:</span>
+                <strong class="text-dark">{{ prediction.history_count }} of 2 months</strong>
+            </div>
+            <div class="progress mb-2" style="height: 8px;">
+                <div class="progress-bar bg-warning" role="progressbar" style="width: {{ (prediction.history_count / 2) * 100 }}%;"></div>
+            </div>
+            <div class="small text-muted">
+                To prevent misleading forecasts, the AI requires transaction data spanning at least two different months.
+            </div>
+        </div>
+
+        <a href="{{ url_for('transactions.add_transaction') }}" class="btn btn-primary-fintech px-4">
+            <i class="bi bi-plus-circle me-1"></i> Add Transactions
+        </a>
+    </div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+{% if prediction.has_sufficient_data %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const ctx = document.getElementById("predictionChart");
+    if (!ctx) return;
+
+    const historical = {{ prediction.historical_series | tojson }};
+    const nextLabel = {{ prediction.next_month_label | tojson }};
+    const predTotal = {{ prediction.predicted_total | tojson }};
+
+    const labels = historical.map(h => h.label);
+    const actualData = historical.map(h => h.total);
+
+    // Add forecast point
+    labels.push(nextLabel + " (AI Forecast)");
+    const forecastData = new Array(historical.length).fill(null);
+    forecastData[historical.length - 1] = actualData[actualData.length - 1]; // connect line
+    forecastData.push(predTotal);
+
+    new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: "Actual Spending (₹)",
+                    data: [...actualData, null],
+                    borderColor: "#3b82f6",
+                    backgroundColor: "rgba(59, 130, 246, 0.1)",
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: true,
+                    pointRadius: 5
+                },
+                {
+                    label: "AI Projected Spending (₹)",
+                    data: forecastData,
+                    borderColor: "#6366f1",
+                    backgroundColor: "rgba(99, 102, 241, 0.15)",
+                    borderWidth: 2,
+                    borderDash: [6, 6],
+                    tension: 0.3,
+                    pointRadius: 6,
+                    pointBackgroundColor: "#6366f1"
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: "top" },
+                tooltip: {
+                    callbacks: {
+                        label: function (ctx) {
+                            let val = ctx.parsed.y || 0;
+                            return ` ${ctx.dataset.label}: ₹${val.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: val => "₹" + val.toLocaleString("en-IN")
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - AI Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h3 class="fw-bold text-dark mb-1">Financial Reports &amp; Statement</h3>
+        <p class="text-secondary small mb-0">Period: <span class="fw-semibold text-primary">{{ period_label }}</span></p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('reports.export_csv', timeframe=timeframe, start_date=start_date, end_date=end_date) }}" class="btn btn-outline-secondary">
+            <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export CSV
+        </a>
+        <a href="{{ url_for('reports.export_pdf', timeframe=timeframe, start_date=start_date, end_date=end_date) }}" class="btn btn-primary-fintech">
+            <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF Statement
+        </a>
+    </div>
+</div>
+
+<!-- Timeframe Selector -->
+<div class="content-card mb-4 p-3">
+    <form method="GET" action="{{ url_for('reports.view_reports') }}" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small text-muted mb-1">Timeframe Preset</label>
+            <select name="timeframe" class="form-select form-select-sm" id="timeframeSelect" onchange="if(this.value !== 'custom') this.form.submit();">
+                <option value="this_month" {% if timeframe == 'this_month' %}selected{% endif %}>This Month</option>
+                <option value="last_month" {% if timeframe == 'last_month' %}selected{% endif %}>Last Month</option>
+                <option value="this_week" {% if timeframe == 'this_week' %}selected{% endif %}>This Week</option>
+                <option value="this_year" {% if timeframe == 'this_year' %}selected{% endif %}>This Year</option>
+                <option value="custom" {% if timeframe == 'custom' %}selected{% endif %}>Custom Date Range</option>
+            </select>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <label class="form-label small text-muted mb-1">Start Date</label>
+            <input type="date" name="start_date" class="form-control form-control-sm" value="{{ start_date }}">
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <label class="form-label small text-muted mb-1">End Date</label>
+            <input type="date" name="end_date" class="form-control form-control-sm" value="{{ end_date }}">
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-primary flex-grow-1">
+                <i class="bi bi-funnel me-1"></i> Generate Report
+            </button>
+            <a href="{{ url_for('reports.view_reports') }}" class="btn btn-sm btn-outline-secondary" title="Reset">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Executive Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-sm-6">
+        <div class="metric-card">
+            <div class="metric-title">Total Income</div>
+            <div class="metric-value text-success">₹{{ "{:,.2f}".format(total_income) }}</div>
+            <div class="small text-secondary mt-1">Cash in for period</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="metric-card">
+            <div class="metric-title">Total Expenses</div>
+            <div class="metric-value text-danger">₹{{ "{:,.2f}".format(total_expenses) }}</div>
+            <div class="small text-secondary mt-1">Cash out for period</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="metric-card">
+            <div class="metric-title">Net Savings</div>
+            <div class="metric-value {% if net_savings >= 0 %}text-primary{% else %}text-danger{% endif %}">
+                ₹{{ "{:,.2f}".format(net_savings) }}
+            </div>
+            <div class="small text-secondary mt-1">Net financial surplus</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="metric-card">
+            <div class="metric-title">Savings Rate</div>
+            <div class="metric-value {% if savings_rate >= 20 %}text-success{% elif savings_rate > 0 %}text-warning{% else %}text-danger{% endif %}">
+                {{ savings_rate }}%
+            </div>
+            <div class="small text-secondary mt-1">Of total earned income</div>
+        </div>
+    </div>
+</div>
+
+<!-- Visual Distribution Row -->
+<div class="row g-4 mb-4">
+    <!-- Category Distribution -->
+    <div class="col-lg-7">
+        <div class="content-card h-100">
+            <div class="content-card-header">
+                <div>
+                    <h5 class="content-card-title mb-0">Category-Wise Breakdown</h5>
+                    <span class="text-secondary small">Distribution of expenses across spending categories</span>
+                </div>
+            </div>
+
+            {% if category_breakdown %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr class="small text-secondary">
+                                <th>Category</th>
+                                <th>Share</th>
+                                <th class="text-end">Amount</th>
+                                <th style="width: 200px;">Progress</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cat in category_breakdown %}
+                                <tr>
+                                    <td class="fw-semibold text-dark">
+                                        <span class="badge badge-category">{{ cat.category }}</span>
+                                    </td>
+                                    <td class="small text-secondary">{{ cat.percentage }}%</td>
+                                    <td class="text-end fw-bold text-dark">₹{{ "{:,.2f}".format(cat.amount) }}</td>
+                                    <td>
+                                        <div class="progress" style="height: 7px; border-radius: 4px;">
+                                            <div class="progress-bar" role="progressbar" style="width: {{ cat.percentage }}%; background-color: var(--accent-purple);" aria-valuenow="{{ cat.percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted small text-center py-4">No expense categories in this timeframe.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Payment Methods Breakdown -->
+    <div class="col-lg-5">
+        <div class="content-card h-100">
+            <div class="content-card-header">
+                <div>
+                    <h5 class="content-card-title mb-0">Payment Channels</h5>
+                    <span class="text-secondary small">Methods used for expense settlements</span>
+                </div>
+            </div>
+
+            {% if payment_breakdown %}
+                <ul class="list-group list-group-flush">
+                    {% for p in payment_breakdown %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3 border-bottom">
+                            <div>
+                                <div class="fw-semibold text-dark">{{ p.method }}</div>
+                                <span class="text-muted small">{{ p.percentage }}% of total</span>
+                            </div>
+                            <span class="fw-bold text-dark fs-6">
+                                ₹{{ "{:,.2f}".format(p.amount) }}
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted small text-center py-4">No payment transactions in this timeframe.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Itemized Transaction History -->
+<div class="content-card p-0 overflow-hidden">
+    <div class="content-card-header p-3 border-bottom mb-0">
+        <h5 class="content-card-title mb-0">Period Itemized Ledger</h5>
+        <span class="badge bg-light text-dark border">{{ transactions|length }} Records</span>
+    </div>
+
+    {% if transactions %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr class="small text-secondary">
+                        <th class="ps-3">Date</th>
+                        <th>Description</th>
+                        <th>Category</th>
+                        <th>Type</th>
+                        <th>Payment Method</th>
+                        <th class="text-end pe-3">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transactions %}
+                        <tr>
+                            <td class="ps-3 small text-secondary">{{ t.transaction_date.strftime('%d %b %Y') }}</td>
+                            <td class="fw-semibold text-dark">{{ t.description }}</td>
+                            <td><span class="badge badge-category">{{ t.category }}</span></td>
+                            <td>
+                                <span class="badge {% if t.transaction_type == 'Income' %}badge-income{% else %}badge-expense{% endif %}">
+                                    {{ t.transaction_type }}
+                                </span>
+                            </td>
+                            <td class="small text-secondary">{{ t.payment_method }}</td>
+                            <td class="text-end pe-3 fw-bold {% if t.transaction_type == 'Income' %}text-success{% else %}text-danger{% endif %}">
+                                {% if t.transaction_type == 'Income' %}+{% else %}-{% endif %}₹{{ "{:,.2f}".format(t.amount) }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-muted small text-center py-5">No transactions recorded during this period.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In - AI Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-card-header">
+            <div class="auth-icon-circle">
+                <i class="bi bi-shield-lock-fill"></i>
+            </div>
+            <h3 class="auth-card-title">Welcome Back</h3>
+            <p class="text-secondary small mb-0">Sign in to manage your finances & AI insights</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+                <label class="form-label" for="email">
+                    <i class="bi bi-envelope me-1 text-secondary"></i> {{ form.email.label.text }}
+                </label>
+                {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="name@example.com", id="email") }}
+                {% for error in form.email.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <label class="form-label mb-0" for="password">
+                        <i class="bi bi-key me-1 text-secondary"></i> {{ form.password.label.text }}
+                    </label>
+                </div>
+                {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="••••••••", id="password") }}
+                {% for error in form.password.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="mb-4 d-flex justify-content-between align-items-center">
+                <div class="form-check">
+                    {{ form.remember(class="form-check-input", id="remember") }}
+                    <label class="form-check-label text-secondary small" for="remember">
+                        {{ form.remember.label.text }}
+                    </label>
+                </div>
+            </div>
+
+            <div class="d-grid mb-3">
+                {{ form.submit(class="btn btn-primary-fintech py-2") }}
+            </div>
+
+            <div class="text-center pt-2">
+                <span class="text-secondary small">Don't have an account?</span>
+                <a href="{{ url_for('auth.register') }}" class="small fw-bold text-decoration-none ms-1" style="color: var(--accent-purple);">
+                    Create Account
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

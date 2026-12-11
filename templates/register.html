@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account - AI Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-card-header">
+            <div class="auth-icon-circle">
+                <i class="bi bi-person-plus-fill"></i>
+            </div>
+            <h3 class="auth-card-title">Create Free Account</h3>
+            <p class="text-secondary small mb-0">Start tracking and optimizing your expenses with AI</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.register') }}" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+                <label class="form-label" for="name">
+                    <i class="bi bi-person me-1 text-secondary"></i> {{ form.name.label.text }}
+                </label>
+                {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), placeholder="e.g. John Doe", id="name") }}
+                {% for error in form.name.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="email">
+                    <i class="bi bi-envelope me-1 text-secondary"></i> {{ form.email.label.text }}
+                </label>
+                {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="name@example.com", id="email") }}
+                {% for error in form.email.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="password">
+                    <i class="bi bi-lock me-1 text-secondary"></i> {{ form.password.label.text }}
+                </label>
+                {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="At least 6 characters", id="password") }}
+                {% for error in form.password.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label" for="confirm_password">
+                    <i class="bi bi-check2-circle me-1 text-secondary"></i> {{ form.confirm_password.label.text }}
+                </label>
+                {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else ""), placeholder="Re-type password", id="confirm_password") }}
+                {% for error in form.confirm_password.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="d-grid mb-3">
+                {{ form.submit(class="btn btn-primary-fintech py-2") }}
+            </div>
+
+            <div class="text-center pt-2">
+                <span class="text-secondary small">Already have an account?</span>
+                <a href="{{ url_for('auth.login') }}" class="small fw-bold text-decoration-none ms-1" style="color: var(--accent-purple);">
+                    Sign In
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

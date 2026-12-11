@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}Financial Dashboard - AI Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-dark mb-1">Financial Overview</h3>
+        <p class="text-secondary small mb-0">Summary for <span class="fw-semibold text-primary">{{ current_month_name }}</span></p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('transactions.add_transaction') }}" class="btn btn-primary-fintech">
+            <i class="bi bi-plus-circle me-1"></i> Add Transaction
+        </a>
+        <a href="{{ url_for('budgets.manage_budgets') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-pie-chart me-1"></i> Set Budget
+        </a>
+    </div>
+</div>
+
+<!-- Budget Warnings & Alerts -->
+{% if budget_alerts %}
+<div class="mb-4">
+    {% for alert in budget_alerts %}
+        <div class="alert alert-{{ alert.type }} d-flex align-items-center mb-2 shadow-sm border-0 py-2" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-5 me-2"></i>
+            <div>{{ alert.message }}</div>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Top Metric KPI Cards -->
+<div class="row g-3 mb-4">
+    <!-- Available Balance -->
+    <div class="col-xl-3 col-md-6">
+        <div class="metric-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <div class="metric-title">Available Balance</div>
+                    <div class="metric-value {% if available_balance < 0 %}text-danger{% else %}text-dark{% endif %}">
+                        ₹{{ "{:,.2f}".format(available_balance) }}
+                    </div>
+                </div>
+                <div class="metric-icon-box" style="background: rgba(99, 102, 241, 0.12); color: #6366f1;">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+            </div>
+            <div class="small text-secondary">
+                All-time net balance
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Income -->
+    <div class="col-xl-3 col-md-6">
+        <div class="metric-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <div class="metric-title">Monthly Income</div>
+                    <div class="metric-value text-success">
+                        ₹{{ "{:,.2f}".format(monthly_income) }}
+                    </div>
+                </div>
+                <div class="metric-icon-box" style="background: rgba(16, 185, 129, 0.12); color: #10b981;">
+                    <i class="bi bi-arrow-down-left"></i>
+                </div>
+            </div>
+            <div class="small text-secondary">
+                All-time: ₹{{ "{:,.2f}".format(total_income) }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Expenses -->
+    <div class="col-xl-3 col-md-6">
+        <div class="metric-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <div class="metric-title">Monthly Expenses</div>
+                    <div class="metric-value text-danger">
+                        ₹{{ "{:,.2f}".format(monthly_expenses) }}
+                    </div>
+                </div>
+                <div class="metric-icon-box" style="background: rgba(239, 68, 68, 0.12); color: #ef4444;">
+                    <i class="bi bi-arrow-up-right"></i>
+                </div>
+            </div>
+            <div class="small text-secondary">
+                All-time: ₹{{ "{:,.2f}".format(total_expenses) }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Savings -->
+    <div class="col-xl-3 col-md-6">
+        <div class="metric-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <div class="metric-title">Monthly Savings</div>
+                    <div class="metric-value {% if monthly_savings < 0 %}text-danger{% else %}text-primary{% endif %}">
+                        ₹{{ "{:,.2f}".format(monthly_savings) }}
+                    </div>
+                </div>
+                <div class="metric-icon-box" style="background: rgba(6, 182, 212, 0.12); color: #06b6d4;">
+                    <i class="bi bi-piggy-bank"></i>
+                </div>
+            </div>
+            <div class="small text-secondary">
+                Savings Rate: <span class="fw-bold {% if savings_rate >= 20 %}text-success{% elif savings_rate > 0 %}text-warning{% else %}text-danger{% endif %}">{{ savings_rate }}%</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Interactive Charts Row -->
+<div class="row g-4 mb-4">
+    <!-- Spending Trends Chart -->
+    <div class="col-lg-8">
+        <div class="content-card h-100">
+            <div class="content-card-header">
+                <div>
+                    <h5 class="content-card-title">Income &amp; Expense Trends</h5>
+                    <span class="text-secondary small">Comparison over the last 6 months</span>
+                </div>
+                <span class="badge bg-light text-dark border">
+                    <i class="bi bi-bar-chart-line me-1"></i> Interactive
+                </span>
+            </div>
+            <div style="height: 310px; position: relative;">
+                <canvas id="monthlyTrendsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Distribution Doughnut Chart -->
+    <div class="col-lg-4">
+        <div class="content-card h-100">
+            <div class="content-card-header">
+                <div>
+                    <h5 class="content-card-title">Expense Breakdown</h5>
+                    <span class="text-secondary small">Current month categories</span>
+                </div>
+            </div>
+            <div style="height: 270px; position: relative;" class="d-flex align-items-center justify-content-center">
+                {% if top_categories %}
+                    <canvas id="categoryPieChart"></canvas>
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-pie-chart fs-1 text-secondary opacity-50 mb-2"></i>
+                        <p class="small mb-0">No expense transactions recorded this month yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Data Row -->
+<div class="row g-4">
+    <!-- Top Spending Categories -->
+    <div class="col-lg-5">
+        <div class="content-card h-100">
+            <div class="content-card-header">
+                <h5 class="content-card-title">Top Spending Categories</h5>
+                <span class="badge bg-secondary-subtle text-secondary small">{{ current_month_name }}</span>
+            </div>
+            {% if top_categories %}
+                <div class="py-1">
+                    {% for cat in top_categories %}
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-semibold text-dark small">
+                                    <i class="bi bi-tag-fill text-muted me-1"></i> {{ cat.category }}
+                                </span>
+                                <span class="small text-secondary">
+                                    <strong class="text-dark">₹{{ "{:,.2f}".format(cat.amount) }}</strong> ({{ cat.percentage }}%)
+                                </span>
+                            </div>
+                            <div class="progress" style="height: 7px; border-radius: 4px;">
+                                <div class="progress-bar" role="progressbar"
+                                     style="width: {{ cat.percentage }}%; background-color: var(--accent-purple);"
+                                     aria-valuenow="{{ cat.percentage }}" aria-valuemin="0" aria-valuemax="100">
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted small py-4 text-center">No category spending data available for this month.</p>
+            {% endif %}
+
+            <!-- Recent AI Insights Snippet -->
+            {% if recent_insights %}
+                <div class="mt-4 pt-3 border-top">
+                    <div class="fw-bold small text-dark mb-2">
+                        <i class="bi bi-stars text-warning me-1"></i> Latest AI Insight
+                    </div>
+                    {% for insight in recent_insights %}
+                        <div class="p-2 mb-2 rounded bg-light border small text-secondary">
+                            <strong class="text-dark">{{ insight.insight_type }}:</strong> {{ insight.message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="col-lg-7">
+        <div class="content-card h-100">
+            <div class="content-card-header">
+                <h5 class="content-card-title">Recent Transactions</h5>
+                <a href="{{ url_for('transactions.list_transactions') }}" class="btn btn-sm btn-outline-primary">
+                    View All <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            {% if recent_transactions %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr class="small text-secondary">
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th>Method</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for t in recent_transactions %}
+                                <tr>
+                                    <td class="small text-secondary">{{ t.transaction_date.strftime('%d %b') }}</td>
+                                    <td>
+                                        <div class="fw-semibold text-dark small">{{ t.description }}</div>
+                                        {% if t.notes %}
+                                            <div class="text-muted" style="font-size: 0.75rem;">{{ t.notes }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-category">{{ t.category }}</span>
+                                    </td>
+                                    <td class="small text-muted">{{ t.payment_method }}</td>
+                                    <td class="text-end fw-bold {% if t.transaction_type == 'Income' %}text-success{% else %}text-danger{% endif %}">
+                                        {% if t.transaction_type == 'Income' %}+{% else %}-{% endif %}₹{{ "{:,.2f}".format(t.amount) }}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox fs-1 text-muted opacity-50 mb-2"></i>
+                    <p class="text-secondary small mb-3">No transactions found. Start by recording your income or expenses!</p>
+                    <a href="{{ url_for('transactions.add_transaction') }}" class="btn btn-sm btn-primary-fintech">
+                        <i class="bi bi-plus-circle me-1"></i> Add First Transaction
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

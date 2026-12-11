@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - AI Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+        <div class="content-card">
+            <div class="content-card-header">
+                <div>
+                    <h4 class="content-card-title mb-1">{% if is_edit %}Edit Transaction #{{ transaction.id }}{% else %}Record New Transaction{% endif %}</h4>
+                    <span class="text-secondary small">Enter income or expense details</span>
+                </div>
+                <a href="{{ url_for('transactions.list_transactions') }}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
+
+            <!-- Quick Natural Language AI Parser (Optional Gemini) -->
+            <div class="p-3 mb-4 rounded-3 border bg-light">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-semibold text-dark small d-flex align-items-center">
+                        <i class="bi bi-magic text-primary me-1"></i> Quick AI Smart-Fill
+                    </span>
+                    <span class="badge bg-primary-subtle text-primary" style="font-size: 0.68rem;">Gemini Natural Language</span>
+                </div>
+                <div class="input-group input-group-sm">
+                    <input type="text" id="nlInput" class="form-control" placeholder="Type plain text (e.g. 'Swiggy dinner 450 with upi' or '4500 groceries at dmart')">
+                    <button class="btn btn-outline-primary" type="button" id="btnNlParse">
+                        <span id="btnNlText">Parse &amp; Fill</span>
+                    </button>
+                </div>
+                <div id="nlFeedback" class="small mt-1 text-muted" style="font-size: 0.76rem;">
+                    Paste messy receipt text to auto-fill Amount, Description, Category &amp; Payment Method instantly.
+                </div>
+            </div>
+
+            <form method="POST" action="{% if is_edit %}{{ url_for('transactions.edit_transaction', id=transaction.id) }}{% else %}{{ url_for('transactions.add_transaction') }}{% endif %}" novalidate>
+                {{ form.hidden_tag() }}
+
+                <!-- Transaction Type Toggle -->
+                <div class="mb-4">
+                    <label class="form-label d-block">{{ form.transaction_type.label.text }}</label>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <input type="radio" class="btn-check" name="transaction_type" id="type_expense" value="Expense" {% if form.transaction_type.data == 'Expense' or not form.transaction_type.data %}checked{% endif %}>
+                            <label class="btn btn-outline-danger w-100 py-2 fw-semibold" for="type_expense">
+                                <i class="bi bi-arrow-up-right me-1"></i> Expense
+                            </label>
+                        </div>
+                        <div class="col-6">
+                            <input type="radio" class="btn-check" name="transaction_type" id="type_income" value="Income" {% if form.transaction_type.data == 'Income' %}checked{% endif %}>
+                            <label class="btn btn-outline-success w-100 py-2 fw-semibold" for="type_income">
+                                <i class="bi bi-arrow-down-left me-1"></i> Income
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <!-- Amount -->
+                    <div class="col-md-6">
+                        <label class="form-label" for="amount">{{ form.amount.label.text }}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light fw-bold">₹</span>
+                            {{ form.amount(class="form-control" + (" is-invalid" if form.amount.errors else ""), placeholder="0.00", step="0.01", id="amount") }}
+                        </div>
+                        {% for error in form.amount.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Date -->
+                    <div class="col-md-6">
+                        <label class="form-label" for="transaction_date">{{ form.transaction_date.label.text }}</label>
+                        {{ form.transaction_date(class="form-control" + (" is-invalid" if form.transaction_date.errors else ""), id="transaction_date") }}
+                        {% for error in form.transaction_date.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Description with AI Predict Suggestion -->
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label mb-0" for="description">{{ form.description.label.text }}</label>
+                        <button type="button" id="btnAiPredict" class="btn btn-link btn-sm text-decoration-none p-0 fw-semibold" style="font-size: 0.8rem; color: var(--accent-purple);">
+                            <i class="bi bi-magic me-1"></i> AI Suggest Category
+                        </button>
+                    </div>
+                    {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else ""), placeholder="e.g. Swiggy food delivery, Metro card recharge, Uber cab", id="description") }}
+                    {% for error in form.description.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
+                    <!-- AI Suggestion notification banner -->
+                    <div id="aiSuggestionNotice" class="alert alert-info py-2 px-3 mt-2 d-none small">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <i class="bi bi-stars text-primary me-1"></i>
+                                <strong>AI Prediction:</strong> <span id="predictedCatName"></span>
+                                <span class="badge bg-primary-subtle text-primary ms-1" id="predictedConfidence"></span>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" id="btnAcceptCategory">Apply</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <!-- Category -->
+                    <div class="col-md-6">
+                        <label class="form-label" for="category">{{ form.category.label.text }}</label>
+                        {{ form.category(class="form-select" + (" is-invalid" if form.category.errors else ""), id="category") }}
+                        {% for error in form.category.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="col-md-6">
+                        <label class="form-label" for="payment_method">{{ form.payment_method.label.text }}</label>
+                        {{ form.payment_method(class="form-select" + (" is-invalid" if form.payment_method.errors else ""), id="payment_method") }}
+                        {% for error in form.payment_method.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="mb-4">
+                    <label class="form-label" for="notes">{{ form.notes.label.text }}</label>
+                    {{ form.notes(class="form-control" + (" is-invalid" if form.notes.errors else ""), rows="3", placeholder="Optional details, receipt notes...", id="notes") }}
+                    {% for error in form.notes.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-2">
+                    <a href="{{ url_for('transactions.list_transactions') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+                    {{ form.submit(class="btn btn-primary-fintech px-4") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const descInput = document.getElementById("description");
+    const catSelect = document.getElementById("category");
+    const btnPredict = document.getElementById("btnAiPredict");
+    const notice = document.getElementById("aiSuggestionNotice");
+    const catNameSpan = document.getElementById("predictedCatName");
+    const confSpan = document.getElementById("predictedConfidence");
+    const btnAccept = document.getElementById("btnAcceptCategory");
+
+    function requestCategoryPrediction() {
+        const text = descInput.value.trim();
+        if (text.length < 3) return;
+
+        fetch("/ai/api/predict-category?desc=" + encodeURIComponent(text))
+            .then(res => res.json())
+            .then(data => {
+                if (data && data.category) {
+                    notice.classList.remove("d-none");
+                    catNameSpan.textContent = data.category;
+                    confSpan.textContent = data.confidence ? Math.round(data.confidence * 100) + "% confidence" : "AI match";
+
+                    btnAccept.onclick = function() {
+                        catSelect.value = data.category;
+                        notice.classList.add("d-none");
+                    };
+
+                    // Auto-select if high confidence
+                    if (data.confidence && data.confidence > 0.65) {
+                        catSelect.value = data.category;
+                    }
+                }
+            })
+            .catch(err => {
+                console.log("AI Categorization not ready yet or offline");
+            });
+    }
+
+    if (btnPredict) {
+        btnPredict.addEventListener("click", requestCategoryPrediction);
+    }
+
+    // Natural Language Receipt Parser via Gemini
+    const btnNlParse = document.getElementById("btnNlParse");
+    const nlInput = document.getElementById("nlInput");
+    const nlFeedback = document.getElementById("nlFeedback");
+    const amountInput = document.getElementById("amount");
+    const methodSelect = document.getElementById("payment_method");
+
+    if (btnNlParse && nlInput) {
+        btnNlParse.addEventListener("click", function() {
+            const text = nlInput.value.trim();
+            if (!text) return;
+
+            btnNlParse.disabled = true;
+            document.getElementById("btnNlText").innerHTML = `<span class="spinner-border spinner-border-sm" role="status"></span>`;
+            nlFeedback.textContent = "AI analyzing transaction semantics...";
+
+            fetch("/transactions/api/parse-receipt", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": "{{ csrf_token() }}"
+                },
+                body: JSON.stringify({ text: text })
+            })
+            .then(res => res.json())
+            .then(data => {
+                btnNlParse.disabled = false;
+                document.getElementById("btnNlText").textContent = "Parse & Fill";
+
+                if (data.success && data.transactions && data.transactions.length > 0) {
+                    const parsed = data.transactions[0];
+                    if (parsed.amount) amountInput.value = parsed.amount;
+                    if (parsed.description) descInput.value = parsed.description;
+                    if (parsed.category) catSelect.value = parsed.category;
+                    if (parsed.payment_method) methodSelect.value = parsed.payment_method;
+                    if (parsed.transaction_type === 'Income') {
+                        document.getElementById("type_income").checked = true;
+                    } else {
+                        document.getElementById("type_expense").checked = true;
+                    }
+                    nlFeedback.className = "small mt-1 text-success fw-semibold";
+                    nlFeedback.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i> Form successfully auto-filled! Please review and click Save.`;
+                } else {
+                    nlFeedback.className = "small mt-1 text-danger";
+                    nlFeedback.innerHTML = `<i class="bi bi-exclamation-circle-fill me-1"></i> ${data.error || 'Could not parse text. Ensure GEMINI_API_KEY is set in .env.'}`;
+                }
+            })
+            .catch(err => {
+                btnNlParse.disabled = false;
+                document.getElementById("btnNlText").textContent = "Parse & Fill";
+                nlFeedback.className = "small mt-1 text-danger";
+                nlFeedback.textContent = "Failed to contact parsing service.";
+            });
+        });
+    }
+
+    // Debounced blur or typing trigger
+    let timer;
+    if (descInput) {
+        descInput.addEventListener("blur", requestCategoryPrediction);
+    }
+});
+</script>
+{% endblock %}

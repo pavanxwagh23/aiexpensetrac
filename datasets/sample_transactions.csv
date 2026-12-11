@@ -1,0 +1,180 @@
+description,category
+"Purchased vegetables and fruits from local market",Groceries
+"BigBasket online grocery order delivery",Groceries
+"Bought milk, eggs, bread and butter",Groceries
+"Supermarket weekly provisions, dal and rice",Groceries
+"Nature's Basket gourmet grocery delivery",Groceries
+"Fresh vegetables from Reliance Fresh",Groceries
+"Spices, pulses, wheat flour and cooking oil",Groceries
+"Organic farmers market vegetable shopping",Groceries
+"Blinkit 10-minute grocery delivery snacks milk",Groceries
+"Zepto express grocery and dairy delivery",Groceries
+"Instamart late night grocery delivery",Groceries
+"DMart monthly ration and household groceries",Groceries
+"More Supermarket daily food items",Groceries
+"Purchased paneer, curd and cheese from dairy",Groceries
+"Bought chicken, mutton and fish from meat shop",Groceries
+"Licious fresh meat and seafood delivery",Groceries
+"Country Delight daily cow milk subscription",Groceries
+"Local sabzi mandi vegetables purchase",Groceries
+"Organic honey, dry fruits and almonds",Groceries
+"Weekly atta, rice, sugar and tea leaves",Groceries
+"Dinner at Italian pizzeria with friends",Food
+"Swiggy pizza delivery for late lunch",Food
+"Zomato burger, fries and coke combo",Food
+"Coffee and pastries at Starbucks cafe",Food
+"Breakfast dosa and filter coffee at South Indian cafe",Food
+"McDonalds happy meal and beverage",Food
+"Dominos cheese burst pizza delivery",Food
+"Subway roasted chicken sandwich combo",Food
+"Chai, samosa and snacks at tea stall",Food
+"Fine dining restaurant dinner bill",Food
+"Haldirams sweets, thali and snacks",Food
+"Biryani By Kilo family pot dinner",Food
+"Barbeque Nation buffet dinner with colleagues",Food
+"Cafe Coffee Day cappuccino and sandwich",Food
+"KFC fried chicken bucket and dips",Food
+"Burger King crispy veg burger meal",Food
+"Chinese noodles and Manchurian at food court",Food
+"Ice cream parlor sundae dessert",Food
+"Bakehouse birthday cake and pastry purchase",Food
+"Office cafeteria lunch payment via UPI",Food
+"Uber cab ride to office headquarters",Transportation
+"Ola auto fare payment via QR code",Transportation
+"Metro smart card online topup recharge",Transportation
+"Petrol pump fuel filling for car tank",Transportation
+"Diesel refill for vehicle",Transportation
+"Rapido bike taxi payment",Transportation
+"Airport prepaid taxi cab booking",Transportation
+"Monthly local train commuter pass",Transportation
+"Toll tax plaza FASTag automatic recharge",Transportation
+"Car parking fee at shopping mall basement",Transportation
+"Auto rickshaw meter fare cash",Transportation
+"Uber Intercity outstation cab trip",Transportation
+"BluSmart electric cab ride booking",Transportation
+"Scooter engine oil change and servicing",Transportation
+"Car wash, vacuum and detailing charges",Transportation
+"Bicycle puncture repair and accessories",Transportation
+"CNG fuel filling station payment",Transportation
+"Two wheeler vehicle insurance renewal",Transportation
+"Electricity board monthly power bill payment",Utilities
+"Piped natural gas PNG cylinder bill",Utilities
+"Municipal corporation water supply tax",Utilities
+"Broadband internet WiFi router fiber bill",Utilities
+"Mobile phone postpaid SIM bill payment",Utilities
+"Airtel DTH television dish recharge",Utilities
+"Housing society monthly maintenance charges",Utilities
+"Trash collection and waste disposal municipal fee",Utilities
+"Jio prepaid mobile data recharge plan",Utilities
+"Tata Play HD setup box annual recharge",Utilities
+"LPG cooking gas cylinder refill booking",Utilities
+"Electricity bill BESCOM payment",Utilities
+"Water tanker delivery for residential home",Utilities
+"Broadband ACT Fibernet optical connection",Utilities
+"Landline telephone MTNL bill payment",Utilities
+"Bought shirts, t-shirts and trousers at Zara",Shopping
+"Amazon online shopping parcel electronics",Shopping
+"Flipkart electronics and fashion festival sale",Shopping
+"Purchased running shoes from Nike store",Shopping
+"H&M winter jacket, denim jeans and hoodie",Shopping
+"Myntra fashion apparel and dress order",Shopping
+"Purchased wireless noise-cancelling earbuds on Amazon",Shopping
+"Sunglasses, wallet and belt at mall",Shopping
+"Department store clothing purchase",Shopping
+"Perfume, lipstick and cosmetic beauty makeup",Shopping
+"Nykaa skincare, moisturizer and sunscreen",Shopping
+"Ajio online casual wear shoes and sneakers",Shopping
+"Titan wrist watch and chronograph",Shopping
+"Bedsheet, curtains and home decor shopping",Shopping
+"Croma electronics kitchen microwave and toaster",Shopping
+"Apple Store iPhone leather case and charger",Shopping
+"Puma gym track pants and training gear",Shopping
+"Levi's 501 original fit denim jeans",Shopping
+"Jewelry silver earrings and gift box",Shopping
+"Monthly apartment 2BHK flat rent payment",Rent
+"House rent NEFT transfer to landlord",Rent
+"Studio apartment monthly lease payment",Rent
+"Shared flat rent contribution to roommate",Rent
+"Office co-working workspace monthly desk rent",Rent
+"Hostel room boarding and accommodation fee",Rent
+"PG paying guest monthly room rent",Rent
+"Godown commercial warehouse lease rent",Rent
+"Society flat rental advance maintenance",Rent
+"Doctor consultation and clinic OPD fee",Healthcare
+"Purchased medicines and cough syrup from Apollo Pharmacy",Healthcare
+"Dental clinic teeth scaling, cleaning and root canal",Healthcare
+"Diagnostic laboratory blood test and lipid profile",Healthcare
+"Health insurance Mediclaim annual premium",Healthcare
+"Eye checkup, optical lens and prescription glasses",Healthcare
+"Physiotherapy spine rehabilitation session",Healthcare
+"First aid kit, Dettol and antiseptic bandages",Healthcare
+"Online pharmacy Tata 1mg prescription medicine",Healthcare
+"Dermatologist skin allergy consultation",Healthcare
+"Full body preventive master health checkup",Healthcare
+"Vitamin D and B12 supplement capsules",Healthcare
+"Vaccination injection and pediatrician visit",Healthcare
+"Orthopedic knee brace and consultation",Healthcare
+"College semester engineering tuition fee",Education
+"Coursera online specialization certification",Education
+"Purchased computer science algorithms textbooks",Education
+"Udemy Python full stack masterclass course",Education
+"School term education fee payment for child",Education
+"GRE / TOEFL exam testing registration fee",Education
+"Coding bootcamp monthly subscription",Education
+"Stationery supplies notebooks, pens, highlighters",Education
+"Kindle eBooks and educational publications",Education
+"Skillshare creative arts annual membership",Education
+"Coaching classes IIT JEE tuition fee installment",Education
+"EdX university verified certificate exam fee",Education
+"Netflix monthly 4K streaming subscription",Entertainment
+"PVR INOX movie tickets, popcorn and nachos",Entertainment
+"Spotify music premium family subscription",Entertainment
+"PlayStation Network PS5 video game purchase",Entertainment
+"BookMyShow live music concert passes",Entertainment
+"Disney+ Hotstar annual VIP streaming plan",Entertainment
+"Theme park roller coaster entry wristband",Entertainment
+"Escape room interactive puzzle game with friends",Entertainment
+"Steam PC game digital store purchase",Entertainment
+"Bowling alley and arcade gaming arena",Entertainment
+"Standup comedy show auditorium tickets",Entertainment
+"Amazon Prime Video annual subscription",Entertainment
+"YouTube Premium family plan renewal",Entertainment
+"Flight airline ticket booking for vacation trip",Travel
+"Hotel luxury stay booking via MakeMyTrip",Travel
+"Train sleeper reservation tickets on IRCTC",Travel
+"Holiday hill station resort weekend package",Travel
+"Airbnb beach villa homestay reservation",Travel
+"Interstate sleeper bus travel booking via redBus",Travel
+"American Tourister luggage trolley suitcase",Travel
+"Passport visa processing consular fee",Travel
+"Travel insurance overseas policy premium",Travel
+"Tour guide sightseeing excursion package",Travel
+"Monthly corporate salary credited to account",Salary
+"Freelance UI/UX consulting stipend received",Salary
+"Client invoice payment received for software development",Salary
+"Part-time visiting faculty teaching stipend",Salary
+"Annual performance appraisal bonus from employer",Salary
+"Monthly employer payroll direct salary credit",Salary
+"Overtime allowance and incentive payout",Salary
+"Contract project milestone remuneration",Salary
+"Dividends received from stock investments",Salary
+"Client project contract retainer payment",Business
+"Office supplies, printer paper reams and toner",Business
+"AWS cloud servers EC2 hosting infrastructure bill",Business
+"Google Workspace business email and drive storage",Business
+"Accounting software Zoho Books annual license",Business
+"Domain name DNS registration and SSL certificate",Business
+"Facebook Meta marketing ad campaign spend",Business
+"Legal counsel business contract drafting fee",Business
+"Freelance contractor developer invoice payment",Business
+"Coworking conference meeting room rental",Business
+"ATM cash withdrawal fee and surcharge",Other
+"Charity donation to PM relief welfare foundation",Other
+"Bank savings account quarterly minimum balance fee",Other
+"Cash gift envelope for wedding reception",Other
+"Hardware tools, screws, hammer and drill bit",Other
+"Laundry dry cleaning and ironing service",Other
+"Pet vet checkup, dog food and vaccination",Other
+"Salon haircut, beard grooming and facial spa",Other
+"Postal courier speedpost parcel sending charges",Other
+"Mobile screen tempered glass replacement",Other

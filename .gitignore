@@ -1,0 +1,36 @@
+# Environment & Secrets
+.env
+.env.*
+
+# Python virtual environment
+venv/
+env/
+.venv/
+
+# Database (SQLite)
+instance/
+*.db
+*.sqlite3
+
+# Trained ML models
+saved_models/
+*.joblib
+*.pkl
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyc
+.pytest_cache/
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
